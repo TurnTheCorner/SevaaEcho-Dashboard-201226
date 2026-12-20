@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEVAA ECHO | Business Intelligence Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--navy:#14243b;--blue:#2864d7;--teal:#13a89e;--bg:#f4f6fa;--card:#fff;--text:#1d2939;--muted:#758196;--line:#e8edf3;--green:#169b62;--red:#d94b55;--orange:#dc8a24}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+.sidebar{position:fixed;inset:0 auto 0 0;width:238px;background:var(--navy);color:#fff;padding:22px 14px;z-index:5;display:flex;flex-direction:column}
+.brand{padding:4px 12px 26px;border-bottom:1px solid #ffffff20}.brand b{font-size:21px;letter-spacing:1.5px}.brand small{display:block;color:#aebbd0;margin-top:5px;font-size:11px;letter-spacing:1px}
+.nav{margin-top:20px;display:grid;gap:5px}.nav button{border:0;background:transparent;color:#c4cede;text-align:left;padding:12px 13px;border-radius:8px;font:inherit;cursor:pointer}.nav button:hover,.nav button.active{background:#ffffff18;color:white}.nav button span{display:inline-block;width:25px;color:#8da9d5}
+.sidefoot{margin-top:auto;color:#aebbd0;font-size:11px;padding:12px}
+main{margin-left:238px;padding:26px 30px 50px;max-width:1800px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:1.3px;text-transform:uppercase}.topbar h1{margin:5px 0 0;font-size:25px}.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+button,.btn,select,input{font:inherit}.btn{border:1px solid var(--line);background:white;border-radius:8px;padding:9px 13px;cursor:pointer;color:var(--text)}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.btn:hover{filter:brightness(.97)}
+.demo{background:#fff6e8;color:#9c6415;border:1px solid #f5dfb8;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.page{display:none}.page.active{display:block}.sectionhead{display:flex;justify-content:space-between;align-items:end;margin:22px 0 12px}.sectionhead h2{font-size:16px;margin:0}.sectionhead p{color:var(--muted);margin:4px 0 0;font-size:12px}
+.grid{display:grid;gap:15px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px;box-shadow:0 2px 8px #1d293908;min-width:0}.kpi-label{font-size:12px;color:var(--muted)}.kpi-value{font-size:25px;font-weight:700;margin:8px 0 5px;letter-spacing:-.5px}.kpi-foot{font-size:11px;color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}.warning{color:var(--orange)}
+.two{grid-template-columns:1.45fr 1fr}.three{grid-template-columns:repeat(3,1fr)}.chartbox{height:260px;position:relative}.chartbox.short{height:220px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted);font-weight:600;background:#fafbfd}td{color:#344054}.status{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#eaf7f0;color:var(--green)}.status.warn{background:#fff5e6;color:#a96a0e}.status.bad{background:#fff0f0;color:var(--red)}
+.alert{padding:11px 12px;border-radius:8px;background:#fff8ed;border-left:3px solid var(--orange);margin:8px 0;font-size:12px}.alert.danger{background:#fff1f1;border-color:var(--red)}.alert.good{background:#effaf4;border-color:var(--green)}
+.progress{height:7px;background:#edf0f5;border-radius:8px;overflow:hidden;margin-top:7px}.progress i{display:block;height:100%;background:var(--blue);border-radius:8px}.dept{margin:15px 0}.deptrow{display:flex;justify-content:space-between;font-size:12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select,.field input,.field select{border:1px solid var(--line);padding:9px 10px;border-radius:7px;background:#fff;min-width:130px}
+.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.field{display:grid;gap:5px;font-size:12px;color:var(--muted)}.field input,.field select{width:100%;color:var(--text)}
+.modal{display:none;position:fixed;inset:0;background:#10182888;z-index:10;align-items:center;justify-content:center;padding:15px}.modal.show{display:flex}.modalbox{background:white;border-radius:13px;padding:22px;width:min(650px,100%);max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modalhead h3{margin:0}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.insight{border:1px solid var(--line);padding:13px;border-radius:9px;margin:9px 0}.insight b{display:block;margin-bottom:5px}.muted{color:var(--muted)}.small{font-size:11px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.two,.three{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.sidebar{position:static;width:auto;height:auto;padding:12px}.brand{padding:4px 8px 12px}.nav{display:flex;overflow:auto;margin-top:10px}.nav button{white-space:nowrap;padding:9px}.sidefoot{display:none}main{margin:0;padding:18px 13px}.topbar{align-items:flex-start;flex-direction:column}.kpis,.two,.three{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.kpis,.two,.three,.formgrid{grid-template-columns:1fr}.kpi-value{font-size:23px}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+ <div class="brand"><b>SEVAA ECHO</b><small>BUSINESS INTELLIGENCE</small></div>
+ <nav class="nav" id="nav">
+  <button class="active" data-page="overview"><span>▦</span>Executive Dashboard</button>
+  <button data-page="sales"><span>↗</span>Sales & CRM</button>
+  <button data-page="marketing"><span>◎</span>Marketing</button>
+  <button data-page="operations"><span>⌂</span>Operations</button>
+  <button data-page="finance"><span>₹</span>Finance</button>
+  <button data-page="hr"><span>♙</span>HR & Manpower</button>
+  <button data-page="projects"><span>▤</span>Projects & Clients</button>
+  <button data-page="roi"><span>◈</span>Efficiency & ROI</button>
+  <button data-page="reports"><span>▧</span>Reports & Settings</button>
+ </nav>
+ <div class="sidefoot">Demo environment · December 2026<br>Version 1.0 · Local browser data</div>
+</aside>
+<main>
+<header class="topbar"><div><div class="eyebrow">SEVAA ECHO / MANAGEMENT</div><h1 id="pageTitle">Executive Dashboard</h1></div><div class="actions"><span class="demo">DEMO DATA</span><select id="period" class="btn"><option>December 2026</option><option>November 2026</option><option>October 2026</option></select><button class="btn" onclick="exportAll()">↓ Export data</button></div></header>
+
+<section class="page active" id="overview">
+ <div class="grid kpis" id="mainKpis"></div>
+ <div class="sectionhead"><div><h2>Business performance</h2><p>Monthly view · Illustrative figures</p></div></div>
+ <div class="grid two">
+  <div class="card"><h3>Revenue vs target</h3><div class="chartbox"><canvas id="revenueChart"></canvas></div></div>
+  <div class="card"><h3>Revenue & operating profit trend</h3><div class="chartbox"><canvas id="profitChart"></canvas></div></div>
+  <div class="card"><h3>Department performance</h3><div id="deptScores"></div></div>
+  <div class="card"><h3>Expense distribution</h3><div class="chartbox"><canvas id="expenseChart"></canvas></div></div>
+ </div>
+ <div class="sectionhead"><div><h2>Management alerts</h2><p>Items requiring attention</p></div></div><div class="card" id="alerts"></div>
+</section>
+
+<section class="page" id="sales">
+ <div class="grid kpis" id="salesKpis"></div>
+ <div class="sectionhead"><div><h2>Sales pipeline</h2><p>Lead progression and follow-up discipline</p></div><button class="btn primary" onclick="openLead()">＋ Add lead</button></div>
+ <div class="grid two"><div class="card"><h3>Pipeline funnel</h3><div class="chartbox"><canvas id="funnelChart"></canvas></div></div><div class="card"><h3>Sales executive performance</h3><div class="tablewrap"><table id="execTable"></table></div></div></div>
+ <div class="sectionhead"><div><h2>Lead register</h2></div><input id="leadSearch" placeholder="Search leads..." oninput="renderLeads()"></div>
+ <div class="card tablewrap"><table id="leadTable"></table></div>
+</section>
+
+<section class="page" id="marketing">
+ <div class="grid kpis" id="marketingKpis"></div>
+ <div class="grid two" style="margin-top:16px"><div class="card"><h3>Marketing spend by channel</h3><div class="chartbox"><canvas id="marketingChart"></canvas></div></div><div class="card"><h3>Campaign performance</h3><div class="tablewrap"><table id="campaignTable"></table></div></div></div>
+</section>
+
+<section class="page" id="operations">
+ <div class="grid kpis" id="opsKpis"></div>
+ <div class="sectionhead"><div><h2>Site-wise service delivery</h2><p>Operational performance across managed locations</p></div></div>
+ <div class="card tablewrap"><table id="siteTable"></table></div>
+ <div class="sectionhead"><div><h2>Operational priorities</h2></div></div><div class="grid three" id="opsNotes"></div>
+</section>
+
+<section class="page" id="finance">
+ <div class="grid kpis" id="financeKpis"></div>
+ <div class="sectionhead"><div><h2>Monthly profit & loss</h2><p>Operating profit calculated from listed operating expenses</p></div><button class="btn primary" onclick="openFinance()">Edit financials</button></div>
+ <div class="grid two"><div class="card"><h3>Expense breakdown</h3><div class="chartbox"><canvas id="financeChart"></canvas></div></div><div class="card"><h3>Financial summary</h3><div class="tablewrap"><table id="financeTable"></table></div></div></div>
+ <p class="small muted">EBITDA and net profit are shown separately. Demo tax, interest and depreciation assumptions are illustrative and should be replaced with accountant-verified figures.</p>
+</section>
+
+<section class="page" id="hr">
+ <div class="grid kpis" id="hrKpis"></div>
+ <div class="grid two" style="margin-top:16px"><div class="card"><h3>Manpower strength</h3><div class="chartbox"><canvas id="manpowerChart"></canvas></div></div><div class="card"><h3>Workforce indicators</h3><div id="hrIndicators"></div></div></div>
+</section>
+
+<section class="page" id="projects">
+ <div class="grid kpis" id="projectKpis"></div>
+ <div class="sectionhead"><div><h2>Clients & active contracts</h2><p>Contract value, deployment and profitability</p></div><button class="btn primary" onclick="openContract()">＋ Add contract</button></div>
+ <div class="card tablewrap"><table id="projectTable"></table></div>
+</section>
+
+<section class="page" id="roi">
+ <div class="grid kpis" id="roiKpis"></div>
+ <div class="grid two" style="margin-top:16px"><div class="card"><h3>Performance against operating benchmarks</h3><div id="roiBars"></div></div><div class="card"><h3>How to interpret these metrics</h3><div class="insight"><b>Revenue per employee</b><span class="muted">Monthly revenue divided by total employees. Track trend and compare similar contracts.</span></div><div class="insight"><b>Manpower cost ratio</b><span class="muted">Direct manpower cost divided by revenue. Review site staffing and contract pricing when this rises.</span></div><div class="insight"><b>Operating margin</b><span class="muted">Operating profit divided by revenue, before interest and tax.</span></div></div></div>
+</section>
+
+<section class="page" id="reports">
+ <div class="grid three">
+  <div class="card"><h3>Data management</h3><p class="muted">Your changes are stored in this browser.</p><button class="btn primary" onclick="openFinance()">Edit financial data</button><p><button class="btn" onclick="exportAll()">Export all data (JSON)</button></p><label class="btn">Import JSON<input type="file" accept=".json" hidden onchange="importAll(event)"></label></div>
+  <div class="card"><h3>Lead data</h3><p class="muted">Download the lead register for offline analysis.</p><button class="btn" onclick="exportLeads()">Export leads CSV</button><p><label class="btn">Import leads CSV<input type="file" accept=".csv" hidden onchange="importLeads(event)"></label></p></div>
+  <div class="card"><h3>Demo environment</h3><p class="muted">Restore the original SEVAA ECHO sample dataset.</p><button class="btn" onclick="resetData()">Reset demo data</button></div>
+ </div>
+ <div class="sectionhead"><div><h2>Automated management summary</h2><p>Rule-based observations generated from current figures</p></div></div><div class="card" id="managementSummary"></div>
+</section>
+</main>
+
+<div class="modal" id="modal"><div class="modalbox"><div class="modalhead"><h3 id="modalTitle">Add record</h3><button class="btn" onclick="closeModal()">✕</button></div><form id="modalForm"><div class="formgrid" id="formFields"></div><div class="modalfoot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" type="submit">Save record</button></div></form></div></div>
+<script>
+const defaults={
+ finance:{revenue:48.5,target:50,manpower:29,materials:3.5,equipment:2,admin:3,marketing:1.2,other:2,receivables:32,payables:14,cash:22,depreciation:1.1,interest:.45,tax:1.55},
+ hr:{total:150,required:160,deployed:150,present:137,absent:13,vacancies:10,salary:29,attrition:2,training:90},
+ leads:[
+ {client:"Aarogya Multispeciality Hospital",contact:"R. Mehta",source:"Referral",value:24,owner:"Amit Sharma",status:"Proposal",follow:"2026-12-22"},
+ {client:"Central Public School",contact:"P. Jain",source:"Website",value:12,owner:"Neha Verma",status:"Qualified",follow:"2026-12-20"},
+ {client:"Indore Business Park",contact:"S. Rao",source:"Direct",value:36,owner:"Amit Sharma",status:"Negotiation",follow:"2026-12-21"},
+ {client:"CityCare Medical Centre",contact:"A. Khan",source:"Event",value:18,owner:"Rahul Patel",status:"Meeting",follow:"2026-12-24"},
+ {client:"Greenfield Township",contact:"M. Shah",source:"Referral",value:42,owner:"Neha Verma",status:"Won",follow:"2026-12-15"},
+ {client:"Orion Industrial Estate",contact:"V. Nair",source:"Direct",value:28,owner:"Rahul Patel",status:"New",follow:"2026-12-23"},
+ {client:"Sunrise Education Trust",contact:"K. Joshi",source:"Website",value:15,owner:"Amit Sharma",status:"Lost",follow:"2026-12-10"}
+ ],
+ contracts:[
+ {client:"Aarogya Hospital",site:"Vijay Nagar",value:72,billing:8.5,cost:7.1,staff:34,start:"2026-04-01",end:"2027-03-31",status:"Active"},
+ {client:"Central Public School",site:"Rau Campus",value:36,billing:4.2,cost:3.5,staff:21,start:"2026-07-01",end:"2027-06-30",status:"Active"},
+ {client:"Indore Business Park",site:"AB Road",value:96,billing:11,cost:9.2,staff:48,start:"2026-01-01",end:"2026-12-31",status:"Renewal due"},
+ {client:"Greenfield Township",site:"Super Corridor",value:54,billing:6.5,cost:5.3,staff:29,start:"2026-03-01",end:"2027-02-28",status:"Active"},
+ {client:"Orion Industrial Estate",site:"Pithampur",value:48,billing:5.8,cost:4.9,staff:18,start:"2026-09-01",end:"2027-08-31",status:"Active"}
+ ]
+};
+let data=loadData(), charts={};
+function loadData(){try{return JSON.parse(localStorage.getItem("sevaaDashboard"))||structuredClone(defaults)}catch(e){return JSON.parse(JSON.stringify(defaults))}}
+function save(){localStorage.setItem("sevaaDashboard",JSON.stringify(data));renderAll()}
+const money=n=>"₹"+Number(n).toFixed(2)+" L", pct=n=>Number(n).toFixed(1)+"%", totalCost=()=>data.finance.manpower+data.finance.materials+data.finance.equipment+data.finance.admin+data.finance.marketing+data.finance.other, opProfit=()=>data.finance.revenue-totalCost(), margin=()=>opProfit()/data.finance.revenue*100;
+function card(label,value,foot,cls=""){return `<div class="card"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-foot ${cls}">${foot}</div></div>`}
+function kpis(id,items){document.getElementById(id).innerHTML=items.map(x=>card(...x)).join("")}
+function table(id,headers,rows){document.getElementById(id).innerHTML="<thead><tr>"+headers.map(h=>`<th>${h}</th>`).join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map(c=>`<td>${c}</td>`).join("")+"</tr>").join("")+"</tbody>"}
+function status(s){let cl=s==="Active"||s==="Won"?"":s==="Renewal due"||s==="Proposal"||s==="Negotiation"?"warn":"bad";return `<span class="status ${cl}">${s}</span>`}
+function draw(id,type,labels,datasets,opts={}){if(charts[id])charts[id].destroy();let el=document.getElementById(id);if(!el)return;charts[id]=new Chart(el,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{boxWidth:10,font:{size:10}}}},scales:type==="doughnut"?{}:{y:{beginAtZero:true,grid:{color:"#eef1f5"}},x:{grid:{display:false}}},...opts}})}
+function renderOverview(){
+ let f=data.finance,h=data.hr,profit=opProfit();
+ kpis("mainKpis",[
+ ["Monthly revenue",money(f.revenue),"Target "+money(f.target),""],["Operating profit",money(profit),"Operating margin "+pct(margin()),profit>=0?"positive":"negative"],["Active contracts",data.contracts.length,"Across "+new Set(data.contracts.map(x=>x.client)).size+" clients",""],["Total manpower",h.total,h.present+" present today",""],["Sales pipeline","₹"+(data.leads.filter(x=>!["Won","Lost"].includes(x.status)).reduce((a,x)=>a+x.value,0)).toFixed(0)+" L",data.leads.filter(x=>!["Won","Lost"].includes(x.status)).length+" active leads",""],["Outstanding",money(f.receivables),"Receivables","warning"],["Attendance",pct(h.present/h.total*100),h.absent+" absentees",h.present/h.total>=.9?"positive":"warning"],["Revenue achievement",pct(f.revenue/f.target*100),"Against monthly target",f.revenue>=f.target?"positive":"warning"]
+ ]);
+ draw("revenueChart","bar",["Aug","Sep","Oct","Nov","Dec"],[{label:"Revenue",data:[41,44,46,47.2,f.revenue],backgroundColor:"#2864d7"},{label:"Target",data:[45,45,48,50,f.target],backgroundColor:"#b9c8e5"}]);
+ draw("profitChart","line",["Aug","Sep","Oct","Nov","Dec"],[{label:"Revenue",data:[41,44,46,47.2,f.revenue],borderColor:"#2864d7",tension:.35},{label:"Operating profit",data:[5.6,6.2,6.8,7.1,profit],borderColor:"#13a89e",tension:.35}]);
+ draw("expenseChart","doughnut",["Manpower","Materials","Equipment","Admin","Marketing","Other"],[{data:[f.manpower,f.materials,f.equipment,f.admin,f.marketing,f.other],backgroundColor:["#2864d7","#13a89e","#e6a23c","#8b75c9","#e16d83","#9aa6b2"]}]);
+ let depts=[["Sales",82],["Marketing",76],["Operations",94],["Finance",88],["HR & Manpower",91]];
+ document.getElementById("deptScores").innerHTML=depts.map(([n,v])=>`<div class="dept"><div class="deptrow"><b>${n}</b><span>${v}%</span></div><div class="progress"><i style="width:${v}%"></i></div></div>`).join("");
+ let alerts=[];if(f.revenue<f.target)alerts.push(["Revenue is below target","danger"]);if(f.receivables>25)alerts.push(["Receivables of "+money(f.receivables)+" need collection follow-up",""]);if(h.present/h.total<.92)alerts.push(["Attendance is "+pct(h.present/h.total*100)+"; review shift coverage",""]);if(margin()<18)alerts.push(["Operating margin is below the illustrative 18% management benchmark",""]);if(data.contracts.some(c=>c.status==="Renewal due"))alerts.push(["At least one contract is due for renewal",""]);
+ document.getElementById("alerts").innerHTML=alerts.map(a=>`<div class="alert ${a[1]}">${a[0]}</div>`).join("")||'<div class="alert good">No critical management alerts based on current demo rules.</div>';
+}
+function renderSales(){let l=data.leads,active=l.filter(x=>!["Won","Lost"].includes(x.status)),won=l.filter(x=>x.status==="Won").length;
+ kpis("salesKpis",[["Total leads",l.length,"All recorded leads",""],["Active pipeline",active.length,"Open opportunities",""],["Pipeline value",money(active.reduce((a,x)=>a+x.value,0)),"Estimated contract value",""],["Won deals",won,pct(won/Math.max(l.length,1)*100)+" of all leads","positive"]]);
+ let stages=["New","Qualified","Meeting","Proposal","Negotiation","Won","Lost"];draw("funnelChart","bar",stages,[{label:"Leads",data:stages.map(s=>l.filter(x=>x.status===s).length),backgroundColor:"#2864d7"}],{indexAxis:"y"});
+ table("execTable",["Executive","Leads","Pipeline"],["Amit Sharma","Neha Verma","Rahul Patel"].map(n=>[n,l.filter(x=>x.owner===n).length,money(l.filter(x=>x.owner===n).reduce((a,x)=>a+x.value,0))]));
+ renderLeads();
+}
+function renderLeads(){let q=(document.getElementById("leadSearch")?.value||"").toLowerCase(),l=data.leads.filter(x=>x.client.toLowerCase().includes(q));table("leadTable",["Client","Contact","Source","Value","Owner","Stage","Follow-up","Action"],l.map(x=>[x.client,x.contact,x.source,money(x.value),x.owner,status(x.status),x.follow,`<button class="btn" onclick="editLead('${encodeURIComponent(x.client)}')">Edit</button>`]));}
+function renderMarketing(){let spend=data.finance.marketing;kpis("marketingKpis",[["Marketing budget",money(1.5),"Illustrative monthly budget",""],["Actual spend",money(spend),"Current month",""],["Leads generated",18,"Across all channels",""],["Cost per lead","₹"+Math.round(spend*100000/18).toLocaleString("en-IN"),"Based on demo spend",""]]);draw("marketingChart","doughnut",["Digital ads","Events","Content","SEO & website","Other"],[{data:[.35,.3,.2,.1,.05],backgroundColor:["#2864d7","#13a89e","#e6a23c","#8b75c9","#9aa6b2"]}]);table("campaignTable",["Channel","Spend","Leads","CPL"],[["Digital ads","₹35,000",7,"₹5,000"],["Events","₹30,000",5,"₹6,000"],["Content","₹20,000",3,"₹6,667"],["SEO & website","₹10,000",2,"₹5,000"],["Other","₹5,000",1,"₹5,000"]]);}
+function renderOperations(){kpis("opsKpis",[["SLA compliance","96%","Target 95%","positive"],["Preventive maintenance","92%","Target 95%","warning"],["Complaint resolution","94%","Target 95%","warning"],["Client satisfaction","4.4/5","Average rating","positive"]]);table("siteTable",["Site","Client","Manpower","SLA","Open complaints","Status"],data.contracts.map((c,i)=>[c.site,c.client,c.staff,[97,94,92,96,95][i%5]+"%",[2,4,5,1,3][i%5],status(c.status==="Renewal due"?"Renewal due":"Active")]));document.getElementById("opsNotes").innerHTML=[["SLA monitoring","Review sites below 95% SLA."],["Preventive maintenance","Close overdue PM work orders."],["Client escalations","Assign an owner and due date to every escalation."]].map(x=>`<div class="card"><b>${x[0]}</b><p class="muted">${x[1]}</p></div>`).join("")}
+function renderFinance(){let f=data.finance,p=opProfit(),ebitda=p+f.depreciation,net=ebitda-f.interest-f.tax;kpis("financeKpis",[["Revenue",money(f.revenue),"Monthly billing",""],["Operating expenses",money(totalCost()),"All operating costs",""],["Operating profit",money(p),"Revenue less operating costs",p>=0?"positive":"negative"],["Net profit",money(net),"After demo interest & tax",""]]);let rows=[["Revenue",money(f.revenue)],["Direct manpower",money(f.manpower)],["Consumables & materials",money(f.materials)],["Equipment & maintenance",money(f.equipment)],["Administrative",money(f.admin)],["Marketing & sales",money(f.marketing)],["Other operating expenses",money(f.other)],["Total operating expenses",money(totalCost())],["Operating profit",money(p)],["Depreciation",money(f.depreciation)],["EBITDA (operating profit + depreciation)",money(ebitda)],["Interest",money(f.interest)],["Tax",money(f.tax)],["Net profit",money(net)]];table("financeTable",["Particulars","Amount"],rows);draw("financeChart","doughnut",["Manpower","Materials","Equipment","Admin","Marketing","Other"],[{data:[f.manpower,f.materials,f.equipment,f.admin,f.marketing,f.other],backgroundColor:["#2864d7","#13a89e","#e6a23c","#8b75c9","#e16d83","#9aa6b2"]}]);}
+function renderHR(){let h=data.hr;kpis("hrKpis",[["Total employees",h.total,"On company rolls",""],["Required manpower",h.required,"Planned requirement",""],["Present today",h.present,pct(h.present/h.total*100)+" attendance","positive"],["Vacancies",h.vacancies,"Against required strength","warning"]]);draw("manpowerChart","bar",["Required","Deployed","Present","Vacancies"],[{label:"People",data:[h.required,h.deployed,h.present,h.vacancies],backgroundColor:["#b9c8e5","#2864d7","#13a89e","#e6a23c"]}]);document.getElementById("hrIndicators").innerHTML=[["Absentees",h.absent],["Monthly salary expenditure",money(h.salary)],["Monthly attrition",pct(h.attrition)],["Training compliance",pct(h.training)]].map(x=>`<div class="deptrow" style="padding:13px 0;border-bottom:1px solid var(--line)"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}
+function renderProjects(){let c=data.contracts;kpis("projectKpis",[["Active contracts",c.length,"Current register",""],["Total monthly billing",money(c.reduce((a,x)=>a+x.billing,0)),"Across listed contracts",""],["Deployed manpower",c.reduce((a,x)=>a+x.staff,0),"Across listed sites",""],["Monthly site contribution",money(c.reduce((a,x)=>a+x.billing-x.cost,0)),"Billing less site cost",""]]);table("projectTable",["Client","Site","Contract value","Monthly billing","Monthly cost","Monthly contribution","Staff","End date","Status","Action"],c.map(x=>[x.client,x.site,money(x.value),money(x.billing),money(x.cost),money(x.billing-x.cost),x.staff,x.end,status(x.status),`<button class="btn" onclick="editContract('${encodeURIComponent(x.client)}')">Edit</button>`]));}
+function renderROI(){let f=data.finance,h=data.hr;kpis("roiKpis",[["Revenue / employee",money(f.revenue/h.total),"Monthly revenue per employee",""],["Profit / employee",money(opProfit()/h.total),"Monthly operating profit per employee",""],["Manpower cost ratio",pct(f.manpower/f.revenue*100),"Manpower cost / revenue",""],["Operating margin",pct(margin()),"Operating profit / revenue",""]]);let metrics=[["SLA compliance",96,95],["Preventive maintenance",92,95],["Complaint resolution",94,95],["Training compliance",h.training,95]];document.getElementById("roiBars").innerHTML=metrics.map(x=>`<div class="dept"><div class="deptrow"><b>${x[0]}</b><span>${x[1]}% / ${x[2]}% target</span></div><div class="progress"><i style="width:${Math.min(x[1],100)}%;background:${x[1]>=x[2]?"#169b62":"#dc8a24"}"></i></div></div>`).join("")}
+function renderReports(){let f=data.finance,h=data.hr,notes=[];notes.push(["Revenue performance",`Revenue of ${money(f.revenue)} represents ${pct(f.revenue/f.target*100)} of the monthly target.`]);notes.push(["Profitability",`Operating profit is ${money(opProfit())}, with an operating margin of ${pct(margin())}.`]);notes.push(["Cash collection",`Receivables stand at ${money(f.receivables)}. Review ageing and assign collection owners.`]);notes.push(["Manpower",`${h.present} of ${h.total} employees are present today; ${h.vacancies} vacancies remain.`]);notes.push(["Sales pipeline",`${data.leads.filter(x=>!["Won","Lost"].includes(x.status)).length} open leads are recorded. Ensure every opportunity has a dated next action.`]);document.getElementById("managementSummary").innerHTML=notes.map(n=>`<div class="insight"><b>${n[0]}</b><span class="muted">${n[1]}</span></div>`).join("")}
+function renderAll(){renderOverview();renderSales();renderMarketing();renderOperations();renderFinance();renderHR();renderProjects();renderROI();renderReports()}
+const titles={overview:"Executive Dashboard",sales:"Sales & CRM",marketing:"Marketing Analytics",operations:"Operations Management",finance:"Finance & Accounts",hr:"HR & Manpower",projects:"Projects & Clients",roi:"Efficiency & ROI",reports:"Reports & Settings"};
+document.getElementById("nav").addEventListener("click",e=>{let b=e.target.closest("button[data-page]");if(!b)return;document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===b.dataset.page));document.getElementById("pageTitle").textContent=titles[b.dataset.page]});
+function openModal(title,fields,values={},onSave){document.getElementById("modalTitle").textContent=title;let box=document.getElementById("formFields");box.innerHTML=fields.map(f=>`<label class="field">${f.label}${f.options?`<select name="${f.name}">${f.options.map(o=>`<option ${values[f.name]===o?"selected":""}>${o}</option>`).join("")}</select>`:`<input name="${f.name}" type="${f.type||"text"}" value="${values[f.name]??""}" ${f.required?"required":""}>`}</label>`).join("");document.getElementById("modal").classList.add("show");document.getElementById("modalForm").onsubmit=e=>{e.preventDefault();let obj=Object.fromEntries(new FormData(e.target));fields.forEach(f=>{if(f.numeric)obj[f.name]=Number(obj[f.name])});onSave(obj);closeModal();save()}}
+function closeModal(){document.getElementById("modal").classList.remove("show")}
+const leadFields=[{name:"client",label:"Client name",required:true},{name:"contact",label:"Contact person"},{name:"source",label:"Lead source",options:["Referral","Website","Direct","Event","Digital"]},{name:"value",label:"Estimated value (₹ lakh)",type:"number",numeric:true},{name:"owner",label:"Sales executive"},{name:"status",label:"Stage",options:["New","Qualified","Meeting","Proposal","Negotiation","Won","Lost"]},{name:"follow",label:"Next follow-up",type:"date"}];
+function openLead(){openModal("Add new lead",leadFields,{},o=>data.leads.push(o))}
+function editLead(key){let x=data.leads.find(x=>x.client===decodeURIComponent(key));openModal("Edit lead",leadFields,x,o=>Object.assign(x,o))}
+const contractFields=[{name:"client",label:"Client name",required:true},{name:"site",label:"Site name"},{name:"value",label:"Contract value (₹ lakh)",type:"number",numeric:true},{name:"billing",label:"Monthly billing (₹ lakh)",type:"number",numeric:true},{name:"cost",label:"Monthly cost (₹ lakh)",type:"number",numeric:true},{name:"staff",label:"Deployed staff",type:"number",numeric:true},{name:"start",label:"Start date",type:"date"},{name:"end",label:"End date",type:"date"},{name:"status",label:"Status",options:["Active","Renewal due","On hold","Completed"]}];
+function openContract(){openModal("Add contract",contractFields,{},o=>data.contracts.push(o))}
+function editContract(key){let x=data.contracts.find(x=>x.client===decodeURIComponent(key));openModal("Edit contract",contractFields,x,o=>Object.assign(x,o))}
+const finFields=[["revenue","Monthly revenue"],["target","Revenue target"],["manpower","Direct manpower cost"],["materials","Consumables & materials"],["equipment","Equipment & maintenance"],["admin","Administrative expenses"],["marketing","Marketing & sales expenses"],["other","Other operating expenses"],["receivables","Outstanding receivables"],["payables","Payables"],["cash","Cash balance"],["depreciation","Depreciation"],["interest","Interest"],["tax","Tax"]].map(x=>({name:x[0],label:x[1]+" (₹ lakh)",type:"number",numeric:true}));
+function openFinance(){openModal("Edit financial figures",finFields,data.finance,o=>Object.assign(data.finance,o))}
+function csvDownload(name,rows){let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function exportLeads(){csvDownload("sevaa_echo_leads.csv",[Object.keys(data.leads[0]||{}),...data.leads.map(x=>Object.values(x))])}
+function exportAll(){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="sevaa_echo_dashboard_data.json";a.click();URL.revokeObjectURL(a.href)}
+function importAll(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.finance||!x.leads||!x.contracts)throw Error();data=x;save();alert("Data imported successfully.")}catch(err){alert("Invalid dashboard JSON file.")}};r.readAsText(file)}
+function importLeads(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let lines=r.result.trim().split(/\r?\n/).map(x=>x.split(",").map(v=>v.replace(/^"|"$/g,"")));let keys=lines.shift();data.leads=lines.map(row=>Object.fromEntries(keys.map((k,i)=>[k,row[i]]).map(([k,v])=>[k,k==="value"?Number(v):v])));save();alert("Lead CSV imported.")}catch(err){alert("Could not read CSV. Use the exported lead CSV format.")}};r.readAsText(file)}
+function resetData(){if(confirm("Reset all dashboard data to the original demo dataset?")){data=JSON.parse(JSON.stringify(defaults));save()}}
+document.getElementById("period").addEventListener("change",e=>{document.querySelector(".sidefoot").innerHTML="Demo environment · "+e.target.value+"<br>Version 1.0 · Local browser data"});
+renderAll();
+</script>
+</body></html>
